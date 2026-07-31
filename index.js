@@ -47,7 +47,33 @@ initialLoad();
  * - Each new selection should clear, re-populate, and restart the Carousel.
  * - Add a call to this function to the end of your initialLoad function above to create the initial carousel.
  */
+async function handlebreedSelect() {
+  const breedId = breedSelect.value;
 
+  const response = await fetch(`https://api.thecatapi.com/v1/images/search?limit=5&breed_ids=${breedId}`,
+    {headers: {"x-api-key": API_KEY}}
+  );
+  const data = await response.json();
+
+  Carousel.clear();
+  data.forEach((image)=>{
+    const item = Carousel.createCarouselItem(image.url, "cat pic", image.id);
+    Carousel.appendCarousel(item);
+  });
+  Carousel.start();
+
+  const breed = data[0].breeds[0];
+
+  //note to self: use BACKTICKS and not 'a-pop-strophies
+  infoDump.innerHTML = `<h2>${breed.name}</h2>
+  <p>${breed.description}</p>
+    <p><strong>Origin:</strong> ${breed.origin}</p>
+    <p><strong>Temperament:</strong> ${breed.temperament}</p>
+    <p><strong>Life span:</strong> ${breed.life_span} years</p>
+  `;
+}
+
+breedSelect.addEventListener("change",handlebreedSelect);
 /**
  * 3. Fork your own sandbox, creating a new one named "JavaScript Axios Lab."
  */
